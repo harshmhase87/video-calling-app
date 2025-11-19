@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Network Test</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f0f0f0; }
+    .test { padding: 10px; margin: 10px 0; background: white; border-left: 4px solid #ccc; }
+    .pass { border-left-color: green; }
+    .fail { border-left-color: red; }
+    pre { background: #eee; padding: 10px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>WebRTC Network Diagnostics</h1>
+  <div id="results"></div>
+  
+  <script>
+    const results = document.getElementById('results');
+    
+    function addTest(name, status, details) {
+      const div = document.createElement('div');
+      div.className = `test ${status === 'pass' ? 'pass' : 'fail'}`;
+      div.innerHTML = `<strong>${status.toUpperCase()}: ${name}</strong><pre>${details}</pre>`;
+      results.appendChild(div);
+    }
+    
+    // Test 1: WebSocket connection
+    (async () => {
+      try {
+        const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
+        const wsUrl = `${protocol}://${location.host}/ws/test-${Date.now()}`;
+        console.log('Testing WebSocket:', wsUrl);
+        
+        const ws = new WebSocket(wsUrl);
+        
+        ws.onopen = () => {
+          addTest('WebSocket Connection', 'pass', `Connected to ${wsUrl}`);
+          ws.close();
+        };
+        
+        ws.onerror = (err) => {
+          addTest('WebSocket Connection', 'fail', `Error: ${err}`);
+        };
+        
+        ws.onmessage = (evt) => {
+          console.log('Message:', evt.data);
+        };
+        
+        setTimeout(() => {
+          if (ws.readyState === WebSocket.CONNECTING) {
+            addTest('WebSocket Connection', 'fail', 'Timeout - connection took too long');
+            ws.close();
+          }
+        }, 5000);
+      } catch (error) {
+        addTest('WebSocket Connection', 'fail', `Exception: ${error.message}`);
+      }
+    })();
+    
+    // Test 2: Media Devices
+    (async () => {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoDevices = devices.filter(d => d.kind === 'videoinput');
+        const audioDevices = devices.filter(d => d.kind === 'audioinput');
+        
+        if (videoDevices.length > 0 && audioDevices.length > 0) {
+          addTest('Media Devices', 'pass', 
+            `Video: ${videoDevices.length}, Audio: ${audioDevices.length}`);
+        } else {
+          addTest('Media Devices', 'fail', 
+            `Missing devices - Video: ${videoDevices.length}, Audio: ${audioDevices.length}`);
+        }
+      } catch (error) {
+        addTest('Media Devices', 'fail', `Error: ${error.message}`);
+      }
+    })();
+    
+    // Test 3: Server Reachability
+    (async () => {
+      try {
+        const response = await fetch('/');
+        if (response.ok) {
+          addTest('Server Reachability', 'pass', `Server responding: ${response.status}`);
+        } else {
+          addTest('Server Reachability', 'fail', `HTTP ${response.status}`);
+        }
+      } catch (error) {
+        addTest('Server Reachability', 'fail', `Cannot reach server: ${error.message}`);
+      }
+    })();
+    
+    // Test 4: Browser Support
+    (() => {
+      const support = {
+        'WebRTC': !!window.RTCPeerConnection,
+        'WebSocket': !!window.WebSocket,
+        'getUserMedia': !!navigator.mediaDevices?.getUserMedia,
+        'Promise': !!window.Promise,
+      };
+      
+      const allPass = Object.values(support).every(v => v);
+      const details = Object.entries(support)
+        .map(([name, ok]) => `${name}: ${ok ? '✓' : '✗'}`)
+        .join('\n');
+      
+      addTest('Browser Support', allPass ? 'pass' : 'fail', details);
+    })();
+    
+    // Display environment info
+    setTimeout(() => {
+      const info = `
+Host: ${location.host}
+Protocol: ${location.protocol}
+User Agent: ${navigator.userAgent}
+      `.trim();
+      addTest('Environment', 'pass', info);
+    }, 1000);
+  </script>
+</body>
+</html>

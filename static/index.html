@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Video Call (Teams-like)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <h1>Video Call</h1>
+      </div>
+      <div class="header-controls">
+        <input id="roomInput" placeholder="Room name (e.g., team-room)" />
+        <button id="joinBtn">Join Room</button>
+        <button id="leaveBtn" disabled>Leave</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="video-container">
+        <div class="video-wrapper">
+          <video id="localVideo" autoplay muted playsinline></video>
+          <div class="video-label">You</div>
+        </div>
+        <div class="video-wrapper">
+          <video id="remoteVideo" autoplay playsinline></video>
+          <div class="video-label">Remote</div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <button id="toggleMic" disabled>🎤 Mute</button>
+      <button id="toggleCam" disabled>📹 Stop Video</button>
+      <button id="hangup" disabled>📞 End Call</button>
+    </footer>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
